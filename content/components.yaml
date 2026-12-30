@@ -1,0 +1,27 @@
+# Set "since" to the first UTC day of incident reporting for each endpoint.
+components:
+  - id: website
+    name: Website
+    url: https://gulovar.com
+    icon: globe
+    since: 2026-12-30
+  - id: api-v1
+    name: Inference API
+    url: https://api.gulovar.com/v1
+    icon: server
+    since: null
+  - id: api-v1beta
+    name: Inference API
+    url: https://api.gulovar.com/v1beta
+    icon: server
+    since: null
+  - id: wallet-v1
+    name: Wallet
+    url: https://wallet.gulovar.com/v1
+    icon: wallet
+    since: null
+  - id: wallet-v1beta
+    name: Wallet
+    url: https://wallet.gulovar.com/v1beta
+    icon: wallet
+    since: null
