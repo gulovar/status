@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 -90 800 420" fill="none">
+ <defs>
+  <radialGradient id="wash">
+    <stop stop-color="#69a977"/><stop offset=".62" stop-color="#2a6848"/><stop offset="1" stop-color="#00261b" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+   <path d="M0 28V0H28" stroke="#cee2b7" opacity=".22"/>
+   <circle r="1.5" fill="#cee2b7" opacity=".52"/>
+  </pattern>
+  <path id="glint" d="M0-9Q.8-.8 8 0Q.8.8 0 9Q-.8-.8-8 0Q-.8-.8 0-9"/>
+  <path id="line" d="M0 122H130L152 102L173 147L207 53L239 168L263 122H502L537 122L555 72L584 154L610 105L628 122H800"/>
+ </defs>
+ <circle cx="400" cy="154" r="283" fill="url(#wash)"/>
+ <rect y="-90" width="800" height="420" fill="url(#grid)"/>
+ <use href="#line" stroke="#8ac079" stroke-width="12" opacity=".08"/>
+ <use href="#line" stroke="#bae59a" stroke-width="2.5" stroke-linejoin="round"/>
+ <g fill="#ff875f"><use href="#glint" x="304" y="44"/><use href="#glint" x="540" y="190"/><circle cx="207" cy="53" r="5"/><circle cx="555" cy="72" r="5"/></g>
+ <g fill="#ffebbc"><use href="#glint" x="509" y="41"/><use href="#glint" x="121" y="81"/><circle cx="140" cy="180" r="2"/><circle cx="630" cy="57" r="2"/></g>
+</svg>

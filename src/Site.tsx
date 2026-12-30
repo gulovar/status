@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   CalendarDays,
   ChevronDown,
-  ChevronRight,
   CircleCheck,
   CircleAlert,
   Copy,
@@ -87,16 +86,20 @@ export function Site({
         <header className="top">
           <div className="wrap">
             <a className="brand" href="/" aria-label="Gulovar status home">
-              <img className="light" width="136" height="39" src="/compact-pine.svg" alt="Gulovar" />
-              <img className="dark" width="136" height="39" src="/compact-ivory.svg" alt="Gulovar" />
+              <img width="143" height="41" src="/compact-ivory.svg" alt="Gulovar" />
               <span>{demo ? 'Demo' : 'Status'}</span>
             </a>
             <nav aria-label="Status">
+              <a className="overview" href="/" aria-current={path === '/' ? 'page' : undefined}>
+                Overview
+              </a>
               <a
                 className="history"
                 href="/history/"
                 aria-label="Incident history"
-                aria-current={path === '/history/' ? 'page' : undefined}
+                aria-current={
+                  path === '/history/' ? 'page' : path.startsWith('/incidents/') ? 'location' : undefined
+                }
               >
                 <History size={18} />
                 <span>History</span>
@@ -112,27 +115,29 @@ export function Site({
             </nav>
           </div>
         </header>
-        <main className="wrap" id="main">
-          {children}
+        <main id="main">
+          <div className="wrap">{children}</div>
         </main>
-        <footer className="wrap">
-          <a href="https://gulovar.com">
-            Gulovar.com <ArrowUpRight size={15} />
-          </a>
-          <div>
-            <a href="https://gulovar.com/docs/">Docs</a>
-            <a href="https://github.com/gulovar/status">GitHub</a>
-            <a href="/feed.xml">
-              <Rss size={14} />
-              RSS feed
+        <footer>
+          <div className="wrap">
+            <a href="https://gulovar.com">
+              Gulovar.com <ArrowUpRight size={15} />
             </a>
+            <div>
+              <a href="https://gulovar.com/docs/">Docs</a>
+              <a href="https://github.com/gulovar/status">GitHub</a>
+              <a href="/feed.xml">
+                <Rss size={14} />
+                RSS feed
+              </a>
+            </div>
           </div>
         </footer>
         <dialog id="rss" aria-labelledby="rss-title">
           <button className="icon close" aria-label="Close">
             <X size={20} />
           </button>
-          <Rss className="accent" size={24} />
+          <img src="/mail.webp" className="letter" width="100" height="53" alt="" />
           <h2 id="rss-title">Subscribe to updates</h2>
           <p>Paste this address into your RSS reader to follow new incidents and updates.</p>
           <div className="feed">
@@ -158,8 +163,8 @@ function Banner({ content, now }: { content: Content; now: number }) {
   const active = content.incidents.filter((issue) => !issue.end)
   const pending = content.components.some((c) => !c.since)
   return (
-    <section className="banner" data-state={status}>
-      <div className="art">
+    <section className="banner overview-banner" data-state={status}>
+      <div className="art scout">
         <img src="/scout.webp" width="800" height="640" fetchPriority="high" alt="" />
       </div>
       <div className="message">
@@ -359,9 +364,16 @@ function Services({ content, now }: { content: Content; now: number }) {
 
 function Empty({ recentOnly = false }: { recentOnly?: boolean }) {
   return (
-    <div className="empty">
+    <div className={recentOnly ? 'empty' : 'empty archive-empty'}>
       <img src="/sleep.webp" alt="" width="68" height="68" />
-      <p>{recentOnly ? 'No incidents reported in the last 14 days.' : 'No incidents reported yet.'}</p>
+      {recentOnly ? (
+        <p>No incidents reported in the last 14 days.</p>
+      ) : (
+        <>
+          <h2>No incidents reported yet</h2>
+          <p>When we report an incident, you’ll find its timeline and updates here.</p>
+        </>
+      )}
     </div>
   )
 }
@@ -389,25 +401,26 @@ function Impact({ issue }: { issue: Incident }) {
         <Icon size={15} />
         {capitalize(stage(issue))}
       </span>
-      {capitalize(issue.impact)} impact
+      <span>{capitalize(issue.impact)} impact</span>
+      {issue.end && <span>{duration(issue.end - issue.start)}</span>}
     </div>
   )
 }
 
 function Card({ issue, components }: IssueProps) {
   return (
-    <a className="card panel" href={incidentPath(issue)} data-ended={issue.end}>
-      <Impact issue={issue} />
-      <h3>
-        {issue.title}
-        <ChevronRight size={19} />
-      </h3>
-      <p className="meta">
-        Started <Time at={issue.start} />
-        {issue.end && ' · ' + duration(issue.end - issue.start)}
-      </p>
-      <p className="body">{issue.updates[0].body}</p>
-      <Tags issue={issue} components={components} />
+    <a className="card" href={incidentPath(issue)} data-ended={issue.end}>
+      <time className="stamp" dateTime={new Date(issue.start).toISOString()}>
+        <b>{shortDate(issue.start).slice(0, -5)}</b>
+        {dateTime(issue.start).split(', ')[1]}
+      </time>
+      <div className="report">
+        <Impact issue={issue} />
+        <h3>{issue.title}</h3>
+        <p className="body">{issue.updates[0].body}</p>
+        <Tags issue={issue} components={components} />
+      </div>
+      <ArrowRight size={19} />
     </a>
   )
 }
@@ -449,11 +462,18 @@ export function Archive({ components, incidents }: Content) {
   const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const groups = Object.groupBy(incidents, (i) => month.format(i.start))
   return (
-    <div className="inner">
-      <Back />
-      <h1>Incident history</h1>
+    <div className="archive">
+      <section className="banner subhead">
+        <div className="message">
+          <Back />
+          <h1>Incident history</h1>
+        </div>
+        <div className="art reader">
+          <img width="506" height="201" src="/reader.webp" alt="" />
+        </div>
+      </section>
       {Object.entries(groups).map(([heading, group]) => (
-        <section key={heading}>
+        <section className="month" key={heading}>
           <h2>{heading}</h2>
           {group?.map((issue) => (
             <Card key={issue.id} issue={issue} components={components} />
@@ -467,57 +487,75 @@ export function Archive({ components, incidents }: Content) {
 
 export function Details({ issue, components }: IssueProps) {
   return (
-    <article className="inner">
-      <Back history />
-      <Impact issue={issue} />
-      <h1>{issue.title}</h1>
-      <h2>Affected services</h2>
-      <Tags issue={issue} components={components} />
-      <h2>Timeline</h2>
-      <dl className="panel timeline">
-        <div>
-          <dt>Started</dt>
-          <dd>
-            <Time at={issue.start} />
-          </dd>
+    <article className="detail">
+      <section className="banner subhead">
+        <div className="message">
+          <Back history />
+          <h1>{issue.title}</h1>
+          <Impact issue={issue} />
         </div>
-        <div>
-          <dt>Ended</dt>
-          <dd>{issue.end ? <Time at={issue.end} /> : 'Ongoing'}</dd>
+        <div className="art detective">
+          <img width="420" height="182" src="/detective.webp" alt="" />
         </div>
-        <div>
-          <dt>Duration</dt>
-          <dd>
-            {issue.end ? (
-              duration(issue.end - issue.start)
-            ) : (
-              <span data-start={issue.start}>Ongoing</span>
-            )}
-          </dd>
-        </div>
-      </dl>
-      <h2>Updates</h2>
-      <ol className="updates">
-        {issue.updates.map((u) => (
-          <li key={u.at} data-state={u.status === 'resolved' ? 'operational' : issue.impact}>
-            <h3>{capitalize(u.status)}</h3>
-            <Time at={u.at} />
-            <p className="body">{u.body}</p>
-          </li>
-        ))}
-      </ol>
+      </section>
+      <div className="columns">
+        <aside>
+          <h2>Incident details</h2>
+          <dl className="timeline">
+            <div>
+              <dt>Started</dt>
+              <dd>
+                <Time at={issue.start} />
+              </dd>
+            </div>
+            <div>
+              <dt>Ended</dt>
+              <dd>{issue.end ? <Time at={issue.end} /> : 'Ongoing'}</dd>
+            </div>
+            <div>
+              <dt>Duration</dt>
+              <dd>
+                {issue.end ? (
+                  duration(issue.end - issue.start)
+                ) : (
+                  <span data-start={issue.start}>Ongoing</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          <h3>Affected services</h3>
+          <Tags issue={issue} components={components} />
+        </aside>
+        <section>
+          <h2>Updates</h2>
+          <ol className="updates">
+            {issue.updates.map((u) => (
+              <li key={u.at} data-state={u.status === 'resolved' ? 'operational' : issue.impact}>
+                <h3>{capitalize(u.status)}</h3>
+                <Time at={u.at} />
+                <p className="body">{u.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </article>
   )
 }
 
 export function NotFound() {
   return (
-    <div className="inner">
-      <Back />
-      <h1>Page not found</h1>
-      <a className="link" href="/history/">
-        View incident history <ArrowRight size={16} />
-      </a>
-    </div>
+    <section className="banner subhead">
+      <div className="message">
+        <Back />
+        <h1>Page not found</h1>
+        <a className="link" href="/history/">
+          View incident history <ArrowRight size={16} />
+        </a>
+      </div>
+      <div className="art coder">
+        <img src="/coder.webp" width="540" height="360" alt="" />
+      </div>
+    </section>
   )
 }

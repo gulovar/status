@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 -90 800 420" fill="none">
  <defs>
   <radialGradient id="wash">
     <stop stop-color="#418864"/>
@@ -20,10 +20,10 @@
   </g>
  </defs>
  <circle cx="395" cy="137" r="348" fill="url(#wash)"/>
- <rect width="600" height="240" fill="url(#grid)"/>
+ <rect y="-90" width="800" height="420" fill="url(#grid)"/>
  <g transform="translate(395 137)">
   <g stroke="#c7edb3">
-    <path d="M-340 0H224M0-180V180M-183-183L166 166M-159 159L166-166" opacity=".17"/>
+    <path d="M-340 0H330M0-180V180M-183-183L166 166M-159 159L166-166" opacity=".17"/>
     <circle r="268" stroke-dasharray="2 7" opacity=".43"/>
     <circle r="234" opacity=".24"/>
     <circle r="225" stroke-width="6" stroke-dasharray="1 9.097" opacity=".33"/>
