@@ -37,7 +37,18 @@ import {
 export const origin = 'https://status.gulovar.com'
 export const incidentPath = (issue: Incident) => '/incidents/' + issue.id + '/'
 
-export function Site({ title, path, children }: { title: string; path: string; children: ReactNode }) {
+export function Site({
+  title,
+  path,
+  children,
+  baseUrl,
+}: {
+  title: string
+  path: string
+  children: ReactNode
+  baseUrl: string
+}) {
+  const demo = baseUrl !== origin
   const description =
     'Current service status, uptime and incident history for the Gulovar website, inference API and wallet.'
   return (
@@ -52,9 +63,9 @@ export function Site({ title, path, children }: { title: string; path: string; c
         <meta name="referrer" content="no-referrer" />
         <meta name="description" content={description} />
         <meta name="theme-color" content="#041c15" />
-        <title>{title}</title>
+        <title>{demo ? 'Demo · ' + title : title}</title>
         <link rel="icon" href="/favicon.svg" />
-        <link rel="canonical" href={origin + path} />
+        <link rel="canonical" href={baseUrl + path} />
         <link
           rel="alternate"
           type="application/rss+xml"
@@ -63,8 +74,8 @@ export function Site({ title, path, children }: { title: string; path: string; c
         />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
-        <meta property="og:image" content={origin + '/scout.webp'} />
-        <meta property="og:url" content={origin + path} />
+        <meta property="og:image" content={baseUrl + '/scout.webp'} />
+        <meta property="og:url" content={baseUrl + path} />
         <script src="/theme.js"></script>
         <link rel="stylesheet" href="/style.css" />
         <script type="module" src="/client.js"></script>
@@ -78,7 +89,7 @@ export function Site({ title, path, children }: { title: string; path: string; c
             <a className="brand" href="/" aria-label="Gulovar status home">
               <img className="light" width="136" height="39" src="/compact-pine.svg" alt="Gulovar" />
               <img className="dark" width="136" height="39" src="/compact-ivory.svg" alt="Gulovar" />
-              <span>Status</span>
+              <span>{demo ? 'Demo' : 'Status'}</span>
             </a>
             <nav aria-label="Status">
               <a
@@ -125,7 +136,7 @@ export function Site({ title, path, children }: { title: string; path: string; c
           <h2 id="rss-title">Subscribe to updates</h2>
           <p>Paste this address into your RSS reader to follow new incidents and updates.</p>
           <div className="feed">
-            <input aria-label="RSS feed address" value={origin + '/feed.xml'} readOnly />
+            <input aria-label="RSS feed address" value={baseUrl + '/feed.xml'} readOnly />
             <button className="icon" aria-label="Copy feed address">
               <Copy size={18} />
             </button>
@@ -144,6 +155,7 @@ export function Site({ title, path, children }: { title: string; path: string; c
 
 function Banner({ content, now }: { content: Content; now: number }) {
   const status = current(content.incidents)
+  const active = content.incidents.filter((issue) => !issue.end)
   const pending = content.components.some((c) => !c.since)
   return (
     <section className="banner" data-state={status}>
@@ -162,6 +174,14 @@ function Banner({ content, now }: { content: Content; now: number }) {
         <p className="asof">
           Last updated <Time at={now} />
         </p>
+        {active.length > 0 && (
+          <a
+            className="link active-report"
+            href={active.length === 1 ? incidentPath(active[0]) : '#recent'}
+          >
+            {active.length === 1 ? 'View incident' : 'View incidents'} <ArrowRight size={16} />
+          </a>
+        )}
       </div>
     </section>
   )
@@ -264,7 +284,7 @@ function Endpoint({
               </div>
               <div className="axis">
                 <span>{shortDate(chart.days[0].at)}</span>
-                <strong>{chart.percent} uptime</strong>
+                <strong>{chart.summary}</strong>
                 <span>Today</span>
               </div>
             </div>

@@ -11,11 +11,11 @@ import { capitalize, serviceName, stage } from './status'
 const escapeXml = (input: string) =>
   input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-export function feed({ components, incidents }: Content) {
+export function feed({ components, incidents }: Content, baseUrl = origin) {
   const items = incidents
     .toSorted((a, b) => b.updates[0].at - a.updates[0].at)
     .map((issue) => {
-      const url = origin + incidentPath(issue)
+      const url = baseUrl + incidentPath(issue)
       const latest = issue.updates[0]
       const affected = components
         .filter((c) => issue.affected.includes(c.id))
@@ -33,10 +33,10 @@ export function feed({ components, incidents }: Content) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Gulovar Status</title>
-    <link>${origin}/</link>
+    <title>${baseUrl === origin ? '' : 'Demo · '}Gulovar Status</title>
+    <link>${baseUrl}/</link>
     <description>Gulovar service incidents and updates</description>
-    <atom:link href="${origin}/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml"/>
     <language>en</language>
     ${items.join('\n    ')}
   </channel>
@@ -44,7 +44,7 @@ export function feed({ components, incidents }: Content) {
 `
 }
 
-export async function publish(output: string, content: Content, now = Date.now()) {
+export async function publish(output: string, content: Content, now = Date.now(), baseUrl = origin) {
   cpSync('public', output, { recursive: true })
   await build({
     entryPoints: ['src/client.ts'],
@@ -56,7 +56,7 @@ export async function publish(output: string, content: Content, now = Date.now()
   })
   function page(path: string, title: string, children: ReactNode) {
     const html = renderToStaticMarkup(
-      <Site path={path} title={title}>
+      <Site baseUrl={baseUrl} path={path} title={title}>
         {children}
       </Site>,
     )
@@ -73,10 +73,10 @@ export async function publish(output: string, content: Content, now = Date.now()
       <Details issue={issue} components={content.components} />,
     )
   page('/404.html', 'Page not found · Gulovar Status', <NotFound />)
-  writeFileSync(join(output, 'feed.xml'), feed(content))
+  writeFileSync(join(output, 'feed.xml'), feed(content, baseUrl))
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const content = readContent()
   rmSync('dist', { recursive: true, force: true })
   await publish('dist', content)

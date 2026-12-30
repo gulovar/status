@@ -49,6 +49,8 @@ Set `since` to the first UTC reporting date in YYYY-MM-DD format. Leave it `null
 
 Use Node.js 24 and npm. Run `npm ci --ignore-scripts` and `npm run dev` for a local preview. Run `npm run build` after edits and refresh the browser.
 
+To preview an active API incident and two resolved incidents, run `npm run demo` and open [the local demo](http://127.0.0.1:4174/). It rebuilds when you edit the source or artwork. Refresh the browser to see changes. The demo uses a temporary directory, separate from the published site.
+
 ```sh
 npx playwright install chromium --only-shell
 npm run check

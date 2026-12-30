@@ -70,5 +70,7 @@ export function history(since: string, issues: Interval[], now: number, length: 
   const tracked = days.filter((d) => d.state !== 'missing').length
   const healthy = days.filter((d) => d.state === 'operational').length
   const percent = tracked ? ((healthy / tracked) * 100).toFixed(2) + '%' : '—'
-  return { days, tracked, percent }
+  const coverage =
+    tracked < length ? ' · ' + tracked + (tracked === 1 ? ' day' : ' days') + ' tracked' : ''
+  return { days, tracked, percent, summary: percent + ' uptime' + coverage }
 }

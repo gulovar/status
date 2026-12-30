@@ -112,11 +112,7 @@ function setupChart(root: HTMLElement) {
     bars.setAttribute('aria-valuemax', String(length))
     display(length - 1, false)
     axis.querySelector('span')!.textContent = shortDate(days[0].at)
-    const tracked = result.tracked
-    axis.querySelector('strong')!.textContent =
-      result.percent +
-      ' uptime' +
-      (tracked < length ? ' · ' + tracked + (tracked === 1 ? ' day' : ' days') + ' tracked' : '')
+    axis.querySelector('strong')!.textContent = result.summary
   }
 }
 const charts = Array.from(document.querySelectorAll<HTMLElement>('.chart'), setupChart)

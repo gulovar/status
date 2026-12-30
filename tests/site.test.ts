@@ -97,6 +97,7 @@ test('all endpoints reporting, multiple impacts, archive and update timeline', a
   assert.equal(await p.locator('.state [data-state=critical]').count(), 2)
   assert.equal(await p.locator('.bars span').count(), 450)
   assert.equal(await p.locator('.card').count(), 1)
+  assert.equal(await p.locator('.active-report').getAttribute('href'), '/incidents/example/')
   await p.locator('.bars').nth(1).locator('span').last().tap()
   assert.match(await p.locator('.tip:visible').innerText(), /Example report/)
   await p.locator('#recent .link').click()

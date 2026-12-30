@@ -282,6 +282,10 @@ h3 {
   background: var(--coral);
   box-shadow: 0 0 0 5px #ff805c26;
 }
+.banner .active-report {
+  margin: 14px 0 0 32px;
+  color: var(--ivory);
+}
 .asof {
   font-size: 14px;
   color: #c4d6ca;
@@ -867,6 +871,9 @@ dialog .row {
   .services .chart-row td {
     grid-column: 1/-1;
     margin-top: 12px;
+  }
+  .banner .active-report {
+    margin-left: 24px;
   }
   .asof {
     font-size: 13px;
